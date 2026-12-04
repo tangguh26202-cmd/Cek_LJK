@@ -1,1766 +1,419 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Smart LJK &amp; Essay AI Grader — Informatika Kelas VII</title>
-  <style>
-    :root {
-      --bg: #f4f6fb;
-      --surface: #ffffff;
-      --surface-alt: #f8fafc;
-      --ink: #0f172a;
-      --muted: #64748b;
-      --primary: #1d4ed8;
-      --primary-dark: #1e3a8a;
-      --primary-soft: #eff6ff;
-      --success: #15803d;
-      --success-soft: #dcfce7;
-      --warning: #b45309;
-      --warning-soft: #fef3c7;
-      --danger: #b91c1c;
-      --danger-soft: #fee2e2;
-      --border: #e2e8f0;
-      --radius: 14px;
-      --shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
-    }
-
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--ink);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      font-size: 15px;
-      line-height: 1.45;
-      overflow-x: hidden;
-    }
-
-    .app-shell {
-      max-width: 960px;
-      margin: 0 auto;
-      min-height: 100vh;
-      padding-bottom: 40px;
-    }
-
-    /* Top Header */
-    .topbar {
-      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
-      color: #ffffff;
-      padding: 16px 16px 14px;
-      position: sticky;
-      top: 0;
-      z-index: 30;
-      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.14);
-    }
-
-    .topbar-title {
-      font-size: 18px;
-      font-weight: 700;
-      margin: 0 0 2px;
-      letter-spacing: -0.01em;
-    }
-
-    .topbar-sub {
-      font-size: 12.5px;
-      opacity: 0.9;
-      margin: 0 0 12px;
-    }
-
-    /* 3-Tab Mobile Navigation */
-    .nav-tabs {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .nav-btn {
-      min-height: 46px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 8px 6px;
-      transition: all 0.15s ease;
-    }
-
-    .nav-btn.active {
-      background: #ffffff;
-      color: var(--primary-dark);
-      border-color: #ffffff;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
-    }
-
-    /* Main Container */
-    .container {
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .tab-panel {
-      display: none;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .tab-panel.active {
-      display: flex;
-    }
-
-    /* Cards */
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 16px;
-      box-shadow: var(--shadow);
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
-
-    .card-title {
-      font-size: 16px;
-      font-weight: 700;
-      margin: 0;
-      color: var(--ink);
-    }
-
-    .card-desc {
-      font-size: 13px;
-      color: var(--muted);
-      margin: 4px 0 0;
-    }
-
-    /* Badges */
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .badge-info { background: var(--primary-soft); color: var(--primary); }
-    .badge-success { background: var(--success-soft); color: var(--success); }
-    .badge-warning { background: var(--warning-soft); color: var(--warning); }
-    .badge-danger { background: var(--danger-soft); color: var(--danger); }
-
-    /* Form Controls */
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
-    @media (min-width: 640px) {
-      .form-grid-2 {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .form-grid-3 {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    .field label {
-      display: block;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #334155;
-      margin-bottom: 5px;
-    }
-
-    .field input,
-    .field select,
-    .field textarea {
-      width: 100%;
-      min-height: 44px;
-      padding: 10px 12px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 14px;
-      font-family: inherit;
-      color: var(--ink);
-      background: #ffffff;
-    }
-
-    .field textarea {
-      min-height: 76px;
-      resize: vertical;
-    }
-
-    .field input:focus,
-    .field select:focus,
-    .field textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
-    }
-
-    /* Action Buttons (Mobile Thumb Friendly >= 48px) */
-    .btn-row {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    @media (min-width: 560px) {
-      .btn-row-2 {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .btn-row-3 {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    .btn {
-      min-height: 48px;
-      padding: 11px 16px;
-      border-radius: 12px;
-      border: 1px solid transparent;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 100%;
-      transition: transform 0.08s ease, opacity 0.15s ease;
-    }
-
-    .btn:active {
-      transform: scale(0.99);
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-success {
-      background: var(--success);
-      color: #ffffff;
-    }
-
-    .btn-warning {
-      background: #d97706;
-      color: #ffffff;
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      color: #ffffff;
-    }
-
-    .btn-outline {
-      background: #ffffff;
-      color: var(--ink);
-      border-color: #cbd5e1;
-    }
-
-    .btn-soft {
-      background: var(--primary-soft);
-      color: var(--primary-dark);
-      border-color: #bfdbfe;
-    }
-
-    /* Camera & Preview Box */
-    .preview-box {
-      border: 2px dashed #94a3b8;
-      border-radius: 12px;
-      background: var(--surface-alt);
-      min-height: 220px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 12px;
-      text-align: center;
-      overflow: hidden;
-      position: relative;
-    }
-
-    .preview-box img {
-      max-width: 100%;
-      max-height: 360px;
-      border-radius: 8px;
-      object-fit: contain;
-      display: block;
-    }
-
-    .status-banner {
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-weight: 600;
-      display: none;
-    }
-
-    .status-banner.show {
-      display: block;
-    }
-
-    .status-info { background: var(--primary-soft); color: var(--primary-dark); border: 1px solid #bfdbfe; }
-    .status-success { background: var(--success-soft); color: var(--success); border: 1px solid #86efac; }
-    .status-warning { background: var(--warning-soft); color: var(--warning); border: 1px solid #fde68a; }
-    .status-danger { background: var(--danger-soft); color: var(--danger); border: 1px solid #fca5a5; }
-
-    /* Score Summary Strip */
-    .score-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    @media (min-width: 640px) {
-      .score-grid {
-        grid-template-columns: repeat(4, 1fr);
-      }
-    }
-
-    .score-box {
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      text-align: center;
-    }
-
-    .score-label {
-      font-size: 12px;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .score-val {
-      font-size: 22px;
-      font-weight: 800;
-      color: var(--primary-dark);
-      margin-top: 2px;
-    }
-
-    /* PG Grid */
-    .pg-columns {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 10px;
-    }
-
-    @media (min-width: 640px) {
-      .pg-columns {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    .pg-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: #ffffff;
-    }
-
-    .pg-item.benar {
-      border-color: #86efac;
-      background: #f0fdf4;
-    }
-
-    .pg-item.salah {
-      border-color: #fca5a5;
-      background: #fef2f2;
-    }
-
-    .pg-item.bonus {
-      border-color: #fde68a;
-      background: #fffbeb;
-    }
-
-    .pg-no {
-      font-weight: 700;
-      min-width: 64px;
-      font-size: 13px;
-    }
-
-    .pg-opts {
-      display: flex;
-      gap: 4px;
-      flex-wrap: wrap;
-    }
-
-    .opt-pill {
-      min-width: 34px;
-      height: 34px;
-      border-radius: 8px;
-      border: 1px solid #cbd5e1;
-      background: #ffffff;
-      font-weight: 700;
-      font-size: 12.5px;
-      cursor: pointer;
-      color: var(--ink);
-    }
-
-    .opt-pill.selected {
-      background: var(--primary);
-      color: #ffffff;
-      border-color: var(--primary);
-    }
-
-    /* Essay Card */
-    .essay-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      background: var(--surface-alt);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    /* Recaps & Tables */
-    .rekap-cards-mobile {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .rekap-item-card {
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-      background: #ffffff;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .table-wrap {
-      width: 100%;
-      overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-      min-width: 640px;
-    }
-
-    th, td {
-      padding: 9px 10px;
-      border-bottom: 1px solid var(--border);
-      text-align: left;
-      vertical-align: top;
-    }
-
-    th {
-      background: var(--surface-alt);
-      font-weight: 700;
-      color: #334155;
-    }
-
-    .hidden-input {
-      display: none;
-    }
-
-    .helper-note {
-      font-size: 12.5px;
-      color: var(--muted);
-    }
-  </style>
-</head>
-<body>
-  <div class="app-shell">
-    <!-- HEADER & 3-TAB MOBILE NAV -->
-    <header class="topbar">
-      <h1 class="topbar-title">Smart LJK &amp; Essay AI Grader</h1>
-      <p class="topbar-sub">Informatika Kelas VII • Kamera Langsung, Koreksi PG &amp; Uraian, Google Sheets &amp; Excel</p>
-      <nav class="nav-tabs" aria-label="Navigasi Utama">
-        <button type="button" class="nav-btn active" data-tab="scan">📷 Scan</button>
-        <button type="button" class="nav-btn" data-tab="kunci">🔑 Kunci &amp; Sheet</button>
-        <button type="button" class="nav-btn" data-tab="rekap">📊 Rekap &amp; Excel</button>
-      </nav>
-    </header>
-
-    <main class="container">
-      <!-- ==================== TAB 1: SCAN & KOREKSI ==================== -->
-      <section id="tab-scan" class="tab-panel active">
-        <!-- Camera & Photo Capture -->
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">1. Jepret Foto LJK / Essay Siswa</h2>
-              <p class="card-desc">Foto akan otomatis tampil dan diproses begitu selesai diambil atau dipilih.</p>
-            </div>
-            <span id="ai-mode-badge" class="badge badge-warning">Mode Simulasi / Lokal</span>
-          </div>
-
-          <!-- Hidden File Inputs for Native Camera & Gallery -->
-          <input type="file" id="camera-input" class="hidden-input" accept="image/*" capture="environment" />
-          <input type="file" id="gallery-input" class="hidden-input" accept="image/*" />
-
-          <div class="btn-row btn-row-2" style="margin-bottom: 12px;">
-            <button type="button" id="btn-open-camera" class="btn btn-success">📸 Jepret Kamera HP</button>
-            <button type="button" id="btn-open-gallery" class="btn btn-primary">🖼️ Pilih dari Galeri</button>
-          </div>
-
-          <div id="preview-box" class="preview-box">
-            <div id="preview-placeholder">
-              <div style="font-size: 32px; margin-bottom: 6px;">📄</div>
-              <div style="font-weight: 700;">Belum ada foto lembar jawaban</div>
-              <div class="helper-note">Tekan <strong>Jepret Kamera HP</strong>, <strong>Pilih dari Galeri</strong>, atau coba <strong>Demo Hasil Scan</strong> di bawah.</div>
-            </div>
-            <img id="preview-img" alt="Pratinjau Lembar Jawaban Siswa" style="display: none;" />
-          </div>
-
-          <div class="btn-row btn-row-3" style="margin-top: 12px;">
-            <button type="button" id="btn-reprocess" class="btn btn-soft">⚡ Proses Ulang</button>
-            <button type="button" id="btn-demo-scan" class="btn btn-warning">✨ Demo Neng Kaiyca</button>
-            <button type="button" id="btn-clear-scan" class="btn btn-outline">🗑️ Reset Form</button>
-          </div>
-
-          <div id="scan-status" class="status-banner status-info" style="margin-top: 12px;"></div>
-        </div>
-
-        <!-- Student Identity -->
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">2. Identitas Peserta &amp; Ringkasan Nilai</h2>
-          </div>
-
-          <div class="form-grid form-grid-3" style="margin-bottom: 12px;">
-            <div class="field">
-              <label for="siswa-nama">Nama Peserta</label>
-              <input type="text" id="siswa-nama" placeholder="Contoh: Neng Kaiyca Vania" />
-            </div>
-            <div class="field">
-              <label for="siswa-kelas">Kelas</label>
-              <input type="text" id="siswa-kelas" placeholder="Contoh: 7.5" />
-            </div>
-            <div class="field">
-              <label for="siswa-no">Nomor Peserta</label>
-              <input type="text" id="siswa-no" placeholder="Contoh: 75-05-177" />
-            </div>
-          </div>
-
-          <div class="form-grid form-grid-2" style="margin-bottom: 14px;">
-            <div class="field">
-              <label for="siswa-mapel">Mata Pelajaran</label>
-              <input type="text" id="siswa-mapel" value="Informatika (TIK)" />
-            </div>
-            <div class="field">
-              <label for="siswa-catatan">Catatan Koreksi Guru / AI</label>
-              <input type="text" id="siswa-catatan" placeholder="Catatan otomatis atau tambahan guru..." />
-            </div>
-          </div>
-
-          <div class="score-grid">
-            <div class="score-box">
-              <div class="score-label">PG Benar</div>
-              <div id="sum-pg-benar" class="score-val">0 / 40</div>
-            </div>
-            <div class="score-box">
-              <div class="score-label">Skor PG</div>
-              <div id="sum-skor-pg" class="score-val">0</div>
-            </div>
-            <div class="score-box">
-              <div class="score-label">Skor Essay</div>
-              <div id="sum-skor-essay" class="score-val">0 / 20</div>
-            </div>
-            <div class="score-box">
-              <div class="score-label">Nilai Akhir</div>
-              <div id="sum-nilai-akhir" class="score-val">0</div>
-            </div>
-          </div>
-
-          <div class="btn-row btn-row-2" style="margin-top: 14px;">
-            <button type="button" id="btn-save-rekap" class="btn btn-success">💾 Simpan ke Rekap Lokal</button>
-            <button type="button" id="btn-send-sheet-now" class="btn btn-primary">☁️ Kirim ke Google Sheets</button>
-          </div>
-        </div>
-
-        <!-- PG 1-40 Manual / AI Verification -->
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">3. Koreksi Pilihan Ganda (Nomor 1–40)</h2>
-              <p class="card-desc">Ketuk huruf A, B, C, atau D untuk koreksi manual. Nomor 38 ditandai sebagai soal bonus/catatan kunci.</p>
-            </div>
-          </div>
-          <div id="pg-grid" class="pg-columns"></div>
-        </div>
-
-        <!-- Essay 1-5 Grading -->
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">4. Koreksi Uraian / Essay (Nomor 1–5)</h2>
-              <p class="card-desc">Skor maksimal masing-masing soal uraian adalah 4 poin (total 20 poin).</p>
-            </div>
-          </div>
-          <div id="essay-list" class="form-grid"></div>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 2: KUNCI JAWABAN & GOOGLE SHEETS ==================== -->
-      <section id="tab-kunci" class="tab-panel">
-        <!-- Gemini & Google Sheets Connection Settings -->
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">Koneksi Google Sheets &amp; Gemini AI</h2>
-              <p class="card-desc">Simpan URL Web App Apps Script (<code>/exec</code>) dan API Key Gemini di browser HP ini.</p>
-            </div>
-          </div>
-
-          <div class="form-grid" style="margin-bottom: 12px;">
-            <div class="field">
-              <label for="cfg-sheet-url">URL Web App Google Apps Script (<code>/exec</code>)</label>
-              <input type="url" id="cfg-sheet-url" placeholder="https://script.google.com/macros/s/AKfycb.../exec" />
-            </div>
-            <div class="field">
-              <label for="cfg-gemini-key">Gemini API Key (Opsional — untuk Scan Foto Real AI)</label>
-              <input type="password" id="cfg-gemini-key" placeholder="AIzaSy..." />
-            </div>
-          </div>
-
-          <div class="btn-row btn-row-3">
-            <button type="button" id="btn-save-config" class="btn btn-primary">💾 Simpan Pengaturan</button>
-            <button type="button" id="btn-pull-kunci-sheet" class="btn btn-soft">⬇️ Ambil Kunci dari Sheet</button>
-            <button type="button" id="btn-push-kunci-sheet" class="btn btn-success">⬆️ Kirim Kunci ke Sheet</button>
-          </div>
-
-          <div id="sheet-status" class="status-banner status-info" style="margin-top: 12px;"></div>
-        </div>
-
-        <!-- Key Editor -->
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">Kunci Jawaban Informatika Kelas VII</h2>
-              <p class="card-desc">Sudah terisi otomatis sesuai kunci SAS Ganjil 2025/2026 termasuk catatan soal No. 38.</p>
-            </div>
-            <button type="button" id="btn-reset-default-kunci" class="btn btn-outline" style="width: auto; min-height: 38px; padding: 6px 12px;">↺ Reset Kunci Asli</button>
-          </div>
-
-          <div id="kunci-pg-editor" class="pg-columns" style="margin-bottom: 16px;"></div>
-
-          <h3 class="card-title" style="margin-bottom: 10px;">Rubrik Kunci Uraian (1–5)</h3>
-          <div id="kunci-essay-editor" class="form-grid"></div>
-        </div>
-      </section>
-
-      <!-- ==================== TAB 3: REKAP & EXPORT EXCEL HP ==================== -->
-      <section id="tab-rekap" class="tab-panel">
-        <div class="card">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">Export Laporan Excel &amp; Rekap Nilai</h2>
-              <p class="card-desc">Unduh file Excel (<code>.xls</code> / <code>.csv</code>) langsung di HP atau salin ringkasan nilai.</p>
-            </div>
-            <span id="rekap-count-badge" class="badge badge-info">0 Siswa</span>
-          </div>
-
-          <div class="form-grid form-grid-2" style="margin-bottom: 12px;">
-            <div class="field">
-              <label for="export-sheet-mode">Pilih Cakupan Sheet Export</label>
-              <select id="export-sheet-mode">
-                <option value="all">Semua Sheet (Rekap Nilai + Rincian Butir + Catatan Soal)</option>
-                <option value="rekap">Rekap Nilai Siswa Saja</option>
-                <option value="detail">Rincian Butir PG 1–40 &amp; Essay 1–5</option>
-                <option value="catatan">Catatan Perbaikan Soal (No. 4, 14–15, 21, 38)</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="export-filename">Nama File Laporan</label>
-              <input type="text" id="export-filename" value="Rekap_Nilai_Informatika_7_SAS" />
-            </div>
-          </div>
-
-          <div class="btn-row btn-row-3" style="margin-bottom: 12px;">
-            <button type="button" id="btn-export-xls" class="btn btn-success">📥 Download Excel (.xls)</button>
-            <button type="button" id="btn-export-csv" class="btn btn-primary">📄 Download CSV (.csv)</button>
-            <button type="button" id="btn-copy-summary" class="btn btn-outline">📋 Salin Teks Rekap</button>
-          </div>
-
-          <div id="export-status" class="status-banner status-info"></div>
-        </div>
-
-        <!-- Student Recaps List -->
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">Daftar Nilai Siswa Tersimpan</h2>
-            <button type="button" id="btn-clear-all-rekap" class="btn btn-danger" style="width: auto; min-height: 38px; padding: 6px 12px;">Hapus Semua</button>
-          </div>
-
-          <div id="rekap-mobile-list" class="rekap-cards-mobile" style="margin-bottom: 12px;"></div>
-
-          <div class="table-wrap">
-            <table>
-              <thead>
-                <tr>
-                  <th>Nama Siswa</th>
-                  <th>Kelas</th>
-                  <th>No. Peserta</th>
-                  <th>PG Benar</th>
-                  <th>Skor PG</th>
-                  <th>Skor Essay</th>
-                  <th>Nilai Akhir</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="rekap-table-body"></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Fallback Copy Box if Mobile Browser Blocks File Download -->
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">Pratinjau / Salin Manual (Bila Unduhan HP Diblokir)</h2>
-          </div>
-          <div class="field">
-            <label for="fallback-export-text">Teks TSV / Ringkasan (Siap tempel ke Excel atau Google Sheets)</label>
-            <textarea id="fallback-export-text" rows="6" readonly></textarea>
-          </div>
-        </div>
-      </section>
-    </main>
-  </div>
-
-  <script>
-    // =========================================================================
-    // KONFIGURASI GOOGLE APPS SCRIPT WEB APP & PENYIMPANAN LOKAL
-    // =========================================================================
-    const DEFAULT_WEB_APP_URL = "";
-    const STORAGE_KEYS = {
-      WEB_APP_URL: "smart_ljk_web_app_url_v1",
-      GEMINI_KEY: "smart_ljk_gemini_key_v1",
-      KUNCI: "smart_ljk_kunci_informatika_7_v1",
-      REKAP: "smart_ljk_rekap_siswa_v1"
-    };
-
-    const CATATAN_PERBAIKAN_SOAL = [
-      { no: "4", topik: "Penulisan istilah", catatan: "Perbaiki penulisan 'Dekompisi' pada pilihan jawaban menjadi 'Dekomposisi'." },
-      { no: "14 & 15", topik: "Duplikasi soal", catatan: "Nomor 14 dan 15 memiliki pertanyaan serta pilihan jawaban yang sama persis." },
-      { no: "21", topik: "Redaksi soal", catatan: "Pertanyaan dapat diperjelas karena sistem operasi memiliki beberapa fungsi, tidak hanya menghubungkan perangkat dengan pengguna." },
-      { no: "38", topik: "Opsi tidak tersedia", catatan: "Tidak ada pilihan yang tepat pada soal asli; fitur pengaturan jenis dan ukuran huruf berada pada tab Home." }
-    ];
-
-    const DEFAULT_KUNCI = {
-      pg: [
-        { no: 1, jawaban: "B", ket: "Pemrosesan informasi dengan teknologi", bonus: false },
-        { no: 2, jawaban: "C", ket: "Mengembangkan kemampuan memecahkan masalah", bonus: false },
-        { no: 3, jawaban: "B", ket: "Memecahkan masalah secara terstruktur", bonus: false },
-        { no: 4, jawaban: "A", ket: "Dekomposisi", bonus: false },
-        { no: 5, jawaban: "B", ket: "Spasi", bonus: false },
-        { no: 6, jawaban: "C", ket: "Algoritma", bonus: false },
-        { no: 7, jawaban: "B", ket: "Teknologi Informasi dan Komunikasi", bonus: false },
-        { no: 8, jawaban: "C", ket: "Keyboard", bonus: false },
-        { no: 9, jawaban: "A", ket: "Ctrl + S", bonus: false },
-        { no: 10, jawaban: "D", ket: "Ctrl + C", bonus: false },
-        { no: 11, jawaban: "D", ket: "Enter", bonus: false },
-        { no: 12, jawaban: "B", ket: "Kumpulan data yang disimpan dengan nama tertentu", bonus: false },
-        { no: 13, jawaban: "A", ket: "New Folder", bonus: false },
-        { no: 14, jawaban: "B", ket: "Rename", bonus: false },
-        { no: 15, jawaban: "B", ket: "Rename", bonus: false },
-        { no: 16, jawaban: "A", ket: "Klik dua kali pada file", bonus: false },
-        { no: 17, jawaban: "A", ket: "Brainware", bonus: false },
-        { no: 18, jawaban: "C", ket: "Keyboard", bonus: false },
-        { no: 19, jawaban: "C", ket: "Monitor", bonus: false },
-        { no: 20, jawaban: "A", ket: "Keyboard", bonus: false },
-        { no: 21, jawaban: "B", ket: "Menghubungkan perangkat dengan pengguna", bonus: false },
-        { no: 22, jawaban: "A", ket: "Sistem operasi", bonus: false },
-        { no: 23, jawaban: "B", ket: "Otak", bonus: false },
-        { no: 24, jawaban: "B", ket: "Mengolah kata dan membuat dokumen", bonus: false },
-        { no: 25, jawaban: "B", ket: "Menebalkan tulisan", bonus: false },
-        { no: 26, jawaban: "A", ket: "Memiringkan tulisan", bonus: false },
-        { no: 27, jawaban: "C", ket: "Menggarisbawahi tulisan", bonus: false },
-        { no: 28, jawaban: "C", ket: "Align Right", bonus: false },
-        { no: 29, jawaban: "A", ket: "Align Left", bonus: false },
-        { no: 30, jawaban: "B", ket: "Center", bonus: false },
-        { no: 31, jawaban: "D", ket: "Membuat teks rata kiri dan kanan", bonus: false },
-        { no: 32, jawaban: "A", ket: "Font Size", bonus: false },
-        { no: 33, jawaban: "A", ket: "Tempat menyimpan data di komputer", bonus: false },
-        { no: 34, jawaban: "C", ket: "Dokumen", bonus: false },
-        { no: 35, jawaban: "B", ket: "Foto", bonus: false },
-        { no: 36, jawaban: "C", ket: "Tab Layout", bonus: false },
-        { no: 37, jawaban: "B", ket: "Tab Insert", bonus: false },
-        { no: 38, jawaban: "", ket: "Tidak ada pilihan yang tepat; fitur pengaturan jenis dan ukuran huruf berada pada tab Home", bonus: true },
-        { no: 39, jawaban: "D", ket: ".MP3", bonus: false },
-        { no: 40, jawaban: "B", ket: ".DOC", bonus: false }
-      ],
-      essay: [
-        {
-          no: 1,
-          pertanyaan: "Pengertian hardware & 5 contoh beserta fungsinya",
-          rubrik: "Hardware adalah perangkat keras komputer yang dapat dilihat dan disentuh secara fisik. Contoh: Keyboard (input huruf/angka), Mouse (kursor), Monitor (tampilan), Printer (cetak), Speaker (suara).",
-          maks: 4
-        },
-        {
-          no: 2,
-          pertanyaan: "5 fitur Microsoft Word beserta fungsinya",
-          rubrik: "Bold (menebalkan tulisan), Italic (memiringkan tulisan), Underline (garis bawah), Font Size (mengatur ukuran huruf), Align Center (rata tengah).",
-          maks: 4
-        },
-        {
-          no: 3,
-          pertanyaan: "Perbedaan folder dan file",
-          rubrik: "Folder adalah tempat untuk menyimpan dan mengelompokkan file. File adalah kumpulan data yang disimpan dengan nama dan format/ekstensi tertentu.",
-          maks: 4
-        },
-        {
-          no: 4,
-          pertanyaan: "Urutan langkah membuat folder",
-          rubrik: "Buka File Explorer -> pilih lokasi penyimpanan -> klik kanan area kosong -> pilih New Folder -> ketik nama folder -> tekan Enter.",
-          maks: 4
-        },
-        {
-          no: 5,
-          pertanyaan: "5 kombinasi tombol keyboard",
-          rubrik: "Ctrl + C (Copy), Ctrl + V (Paste), Ctrl + S (Save), Ctrl + X (Cut), Ctrl + Z (Undo).",
-          maks: 4
-        }
-      ]
-    };
-
-    // State Aplikasi
-    let state = {
-      webAppUrl: localStorage.getItem(STORAGE_KEYS.WEB_APP_URL) || DEFAULT_WEB_APP_URL,
-      geminiKey: localStorage.getItem(STORAGE_KEYS.GEMINI_KEY) || "",
-      kunci: loadJsonStorage(STORAGE_KEYS.KUNCI, DEFAULT_KUNCI),
-      rekap: loadJsonStorage(STORAGE_KEYS.REKAP, []),
-      currentImageDataUrl: "",
-      pgAnswers: Array(40).fill(""),
-      essayAnswers: [
-        { no: 1, jawaban: "", skor: 0, alasan: "" },
-        { no: 2, jawaban: "", skor: 0, alasan: "" },
-        { no: 3, jawaban: "", skor: 0, alasan: "" },
-        { no: 4, jawaban: "", skor: 0, alasan: "" },
-        { no: 5, jawaban: "", skor: 0, alasan: "" }
-      ]
-    };
-
-    function getWebAppUrl() {
-      const inputEl = document.getElementById("cfg-sheet-url");
-      const val = (inputEl ? inputEl.value : state.webAppUrl || "").trim();
-      return val;
-    }
-
-    function loadJsonStorage(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : structuredCloneFallback(fallback);
-      } catch (_) {
-        return structuredCloneFallback(fallback);
-      }
-    }
-
-    function structuredCloneFallback(obj) {
-      return JSON.parse(JSON.stringify(obj));
-    }
-
-    function saveRekapStorage() {
-      localStorage.setItem(STORAGE_KEYS.REKAP, JSON.stringify(state.rekap));
-    }
-
-    function saveKunciStorage() {
-      localStorage.setItem(STORAGE_KEYS.KUNCI, JSON.stringify(state.kunci));
-    }
-
-    // =========================================================================
-    // NAVIGASI TAB
-    // =========================================================================
-    function switchTab(tabName) {
-      document.querySelectorAll(".nav-btn").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.tab === tabName);
-      });
-      document.querySelectorAll(".tab-panel").forEach((panel) => {
-        panel.classList.toggle("active", panel.id === `tab-${tabName}`);
-      });
-      if (tabName === "rekap") {
-        renderRekapView();
-      }
-    }
-
-    document.querySelectorAll(".nav-btn").forEach((btn) => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Koreksi LJK</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/* Layout: satu kolom sempit seperti aplikasi HP; kisi jawaban 4 kolom x 10 baris meniru susunan LJK */
+:root{
+  --bg:#f3f5fa; --surface:#ffffff; --fg:#131833; --muted:#5a6283; --line:#dde1ee;
+  --accent:#0b5fd1; --accent-fg:#ffffff; --accent-soft:#e4eeff;
+  --good:#14804a; --good-soft:#e1f5ea; --bad:#c42b2b; --bad-soft:#fde7e7; --warn:#a86300; --warn-soft:#fff1d6;
+  --f-head:"Space Grotesk",system-ui,sans-serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1124; --surface:#171b33; --fg:#eceffc; --muted:#9aa2c6; --line:#2a3052;
+  --accent:#6eaaff; --accent-fg:#0b1226; --accent-soft:#1c2a4d;
+  --good:#4fd18b; --good-soft:#143525; --bad:#ff7b7b; --bad-soft:#3d1a1f; --warn:#f2b254; --warn-soft:#3a2b10; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1124; --surface:#171b33; --fg:#eceffc; --muted:#9aa2c6; --line:#2a3052;
+  --accent:#6eaaff; --accent-fg:#0b1226; --accent-soft:#1c2a4d;
+  --good:#4fd18b; --good-soft:#143525; --bad:#ff7b7b; --bad-soft:#3d1a1f; --warn:#f2b254; --warn-soft:#3a2b10; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--f-body);padding-block:12px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:720px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+h1,h2,h3{font-family:var(--f-head);margin:0;text-wrap:balance}
+h1{font-size:24px;letter-spacing:-.01em} h2{font-size:17px} h3{font-size:14px}
+.sub{color:var(--muted);font-size:13px;margin:2px 0 0}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-top:6px}
+nav{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:4px;position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav button{flex:1;border:0;background:none;color:var(--muted);font:600 14px var(--f-body);padding:10px 8px;border-radius:9px;cursor:pointer}
+nav button[aria-selected="true"]{background:var(--accent);color:var(--accent-fg)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.btn{font:600 15px var(--f-body);border-radius:11px;border:1px solid var(--line);background:var(--surface);color:var(--fg);padding:12px 16px;cursor:pointer;text-align:center;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.primary{background:var(--accent);color:var(--accent-fg);border-color:var(--accent)}
+.btn.big{padding:18px 16px;font-size:17px}
+.btn.danger{color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 140px;min-width:0}
+.banner{background:var(--warn-soft);color:var(--warn);border-radius:10px;padding:10px 12px;font-size:13px}
+.banner.err{background:var(--bad-soft);color:var(--bad)}
+.status{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:14px}
+.spin{width:18px;height:18px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:sp 0.8s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation-duration:3s}}
+.preview{max-height:240px;width:100%;object-fit:contain;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em;min-width:0}
+input[type=text],input[type=number],select,textarea{font:15px var(--f-body);color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:9px;padding:9px 10px;width:100%;min-width:0;text-transform:none;letter-spacing:0;font-weight:400}
+textarea{resize:vertical;min-height:64px}
+.score{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.score .big{font:700 56px/1 var(--f-head);letter-spacing:-.03em}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:4px 12px;font-size:13px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(10,auto);grid-auto-flow:column;gap:6px}
+.cell{border:1.5px solid var(--line);border-radius:9px;background:var(--surface);color:var(--fg);padding:5px 6px;display:grid;grid-template-columns:auto 1fr;align-items:center;gap:2px 6px;cursor:pointer;font-family:var(--f-mono);text-align:left;min-height:42px}
+.cell .n{font-size:11px;color:var(--muted);grid-row:1}
+.cell b{font-size:18px;justify-self:end}
+.cell i{font-style:normal;font-size:10px;grid-column:1/-1;justify-self:end;margin-top:-4px}
+.cell.ok{background:var(--good-soft);border-color:var(--good)}.cell.ok b{color:var(--good)}
+.cell.bad{background:var(--bad-soft);border-color:var(--bad)}.cell.bad b{color:var(--bad)}.cell.bad i{color:var(--bad)}
+.cell.void{background:var(--accent-soft);border-color:var(--accent)}
+.cell.ragu{border-style:dashed;border-color:var(--warn);box-shadow:0 0 0 2px var(--warn-soft)}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.essay{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:8px}
+.essay .head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.essay .q{font-size:13px;color:var(--muted)}
+.essay .pts{display:flex;align-items:center;gap:6px;flex:none;font-family:var(--f-mono)}
+.essay .pts input{width:64px;text-align:center}
+.note{font-size:13px;color:var(--muted);background:var(--bg);border-radius:8px;padding:8px 10px}
+.item{display:flex;align-items:center;gap:12px;border-top:1px solid var(--line);padding-top:10px}
+.item:first-child{border-top:0;padding-top:0}
+.item .who{flex:1;min-width:0}.item .who b{display:block;overflow-wrap:anywhere}.item .who span{font-size:12px;color:var(--muted)}
+.item .val{font:700 24px var(--f-head);min-width:56px;text-align:right}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.stat{background:var(--bg);border-radius:10px;padding:10px 12px}.stat span{font-size:12px;color:var(--muted);display:block}.stat b{font:700 22px var(--f-head)}
+.keygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:8px}
+.keygrid label{display:flex;align-items:center;gap:6px;font-family:var(--f-mono);font-size:13px}
+.keygrid select{padding:6px 4px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:20;max-width:90vw}
+.hint{font-size:13px;color:var(--muted);margin:0}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Koreksi LJK</h1>
+      <p class="sub" id="subtitle">Informatika Kelas VII · SAS 1 · 2025/2026</p>
+    </div>
+  </header>
+  <nav role="tablist" aria-label="Menu">
+    <button role="tab" id="tab-koreksi" aria-selected="true" data-tab="koreksi">Koreksi</button>
+    <button role="tab" id="tab-rekap" aria-selected="false" data-tab="rekap">Rekap <span id="rekapCount"></span></button>
+    <button role="tab" id="tab-kunci" aria-selected="false" data-tab="kunci">Kunci</button>
+  </nav>
+
+  <section id="p-koreksi" class="wrap" style="gap:14px">
+    <div class="card">
+      <div class="row">
+        <button class="btn primary big" id="btnCam" type="button">📷 Foto LJK</button>
+        <button class="btn big" id="btnPick" type="button">Pilih dari galeri</button>
+      </div>
+      <input type="file" id="inCam" accept="image/*" capture="environment" hidden>
+      <input type="file" id="inPick" accept="image/*" hidden>
+      <p class="hint">Taruh LJK di tempat terang dan rata. Seluruh kertas, termasuk kotak identitas dan seluruh bulatan jawaban, harus masuk dalam foto.</p>
+      <img id="preview" class="preview" alt="Foto LJK" hidden>
+      <div id="status" class="status" hidden><div class="spin"></div><span id="statusText"></span></div>
+      <div id="errBox" class="banner err" hidden></div>
+    </div>
+    <div id="result" class="wrap" style="gap:14px"></div>
+  </section>
+
+  <section id="p-rekap" class="wrap" style="gap:14px" hidden></section>
+  <section id="p-kunci" class="wrap" style="gap:14px" hidden></section>
+</div>
+<div id="toastHost"></div>
+
+<script>
+"use strict";
+/* ---------- Konfigurasi bawaan (dari Kunci Jawaban Informatika Kelas VII) ---------- */
+const DEFAULT_KEY = "BCBABCBCAD" + "DBABBAACCA" + "BABBBACCAB" + "DAACBCB*DB";
+const DEFAULT_CFG = {
+  judul:"Informatika Kelas VII · SAS 1 · 2025/2026",
+  key:DEFAULT_KEY.split("")
+};
+const LS_CFG="koreksiljk.cfg.v1", LS_REK="koreksiljk.rekap.v1";
+const store={
+  get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+};
+let cfg=Object.assign({},DEFAULT_CFG,store.get(LS_CFG,{}));
+if(!Array.isArray(cfg.key)||cfg.key.length!==40)cfg.key=DEFAULT_CFG.key.slice();
+let rekap=store.get(LS_REK,[]);
+let current=null;
+
+/* ---------- Logika penilaian (murni) ---------- */
+const OPTS=["A","B","C","D","-"];
+function gradePG(ans,key){
+  let benar=0; const detail=[];
+  for(let i=0;i<40;i++){
+    const k=key[i], a=ans[i]||"-";
+    const ok = k==="*" ? true : a===k;
+    if(ok)benar++;
+    detail.push({no:i+1,a,k,ok});
+  }
+  return {benar,detail,nilai:benar/40*100};
+}
+function totals(c){
+  const pg=gradePG(c.ans,cfg.key);
+  return {pg,akhir:pg.nilai};
+}
+const fmt=n=>(Math.round(n*10)/10).toString().replace(".",",");
+
+/* ---------- Util DOM ---------- */
+const $=id=>document.getElementById(id);
+function h(tag,props,...kids){
+  const el=document.createElement(tag);
+  for(const [k,v] of Object.entries(props||{})){
+    if(k==="class")el.className=v; else if(k==="text")el.textContent=v;
+    else if(k.startsWith("on"))el.addEventListener(k.slice(2),v);
+    else if(k==="value")el.value=v; else if(v===true)el.setAttribute(k,""); else if(v!==false&&v!=null)el.setAttribute(k,v);
+  }
+  for(const c of kids.flat()){if(c==null)continue;el.append(c.nodeType?c:document.createTextNode(c))}
+  return el;
+}
+function toast(msg){
+  const t=h("div",{class:"toast",role:"status",text:msg});document.body.append(t);setTimeout(()=>t.remove(),2600);
+}
+function setStatus(txt){
+  $("status").hidden=!txt; $("statusText").textContent=txt||"";
+}
+function showErr(txt){$("errBox").hidden=!txt;$("errBox").textContent=txt||""}
+
+/* ---------- Tabs ---------- */
+function openTab(name){
+  for(const t of ["koreksi","rekap","kunci"]){
+    $("p-"+t).hidden=t!==name;
+    $("tab-"+t).setAttribute("aria-selected",String(t===name));
+  }
+  if(name==="rekap")renderRekap(); if(name==="kunci")renderKunci();
+  window.scrollTo({top:0});
+}
+document.querySelectorAll("nav button").forEach(b=>b.addEventListener("click",()=>openTab(b.dataset.tab)));
+
+/* ---------- Foto → AI ---------- */
+$("btnCam").onclick=()=>$("inCam").click();
+$("btnPick").onclick=()=>$("inPick").click();
+$("inCam").onchange=e=>handleFile(e.target.files[0],e.target);
+$("inPick").onchange=e=>handleFile(e.target.files[0],e.target);
+
+async function compress(file,maxSide=1800,q=0.85){
+  const bmp=await createImageBitmap(file,{imageOrientation:"from-image"});
+  const s=Math.min(1,maxSide/Math.max(bmp.width,bmp.height));
+  const c=document.createElement("canvas");c.width=Math.round(bmp.width*s);c.height=Math.round(bmp.height*s);
+  c.getContext("2d").drawImage(bmp,0,0,c.width,c.height);
+  return new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error("gagal")),"image/jpeg",q));
+}
+const PROMPT_READ=`Kamu adalah pembaca Lembar Jawaban Komputer (LJK) sekolah di Indonesia. Gambar adalah foto LJK "Sumatif Akhir Semester" yang diambil dengan HP (bisa miring atau terkena bayangan).
+
+Tata letak: bagian JAWABAN berisi 40 nomor dalam 4 kolom (kolom 1: nomor 1-10, kolom 2: 11-20, kolom 3: 21-30, kolom 4: 31-40). Tiap nomor punya 4 bulatan berurutan A, B, C, D dari kiri ke kanan. Bulatan yang dihitamkan/diarsir gelap adalah jawaban siswa; bulatan kosong (putih, hanya garis) bukan jawaban. Perhatikan baik-baik posisi horizontal bulatan terhitam relatif terhadap huruf A B C D di atas kolom itu.
+Aturan: jika tidak ada bulatan terhitam tulis "-". Jika dua atau lebih terhitam tulis "X". Jika kamu ragu pada suatu nomor (arsir tipis, foto buram), tetap beri jawaban terbaikmu dan masukkan nomornya ke "ragu".
+
+Abaikan bagian ESSAY; jangan dibaca.
+
+Baca juga identitas di bagian atas: nama peserta, kelas, nomor peserta, mata pelajaran, tanggal ujian.
+
+Keluarkan HANYA satu objek JSON tanpa teks lain, dengan bentuk:
+{"nama":"","kelas":"","nomor_peserta":"","mapel":"","tanggal":"","jawaban":["B","C", ... tepat 40 elemen berurutan nomor 1 sampai 40],"ragu":[nomor,...]}`;
+
+async function getSample(){
+  const sample=await claude.use("sample");
+  if(!sample)throw {code:"unavailable"};
+  return sample;
+}
+function errCopy(e){
+  switch(e&&e.code){
+    case "not_granted":return "Izin ke Claude ditolak. Muat ulang halaman dan izinkan agar pembacaan LJK bisa berjalan.";
+    case "rate_limited":return "Terlalu banyak permintaan. Tunggu sebentar lalu coba lagi.";
+    case "unavailable":return "Fitur AI tidak tersedia di tampilan ini. Buka halaman ini dari aplikasi Claude.";
+    case "images_unavailable":return "Pengiriman gambar ke Claude belum aktif untuk halaman ini.";
+    case "cancelled":return "Dibatalkan.";
+    default:return "Gagal membaca LJK"+(e&&e.message?": "+e.message:".")+" Coba foto ulang dengan cahaya lebih terang.";
+  }
+}
+let busy=false;
+async function handleFile(file,input){
+  if(!file||busy)return;
+  busy=true; showErr(""); current=null; renderResult();
+  $("btnCam").disabled=$("btnPick").disabled=true;
+  try{
+    setStatus("Menyiapkan foto…");
+    const blob=await compress(file);
+    const pv=$("preview"); if(pv.dataset.u)URL.revokeObjectURL(pv.dataset.u);
+    pv.dataset.u=URL.createObjectURL(blob); pv.src=pv.dataset.u; pv.hidden=false;
+    const sample=await getSample();
+    const lim=await sample.limits();
+    if(!lim||!lim.images)throw {code:"images_unavailable"};
+    setStatus("AI sedang membaca bulatan jawaban…");
+    const r=await sample.json(PROMPT_READ,{images:[blob],modelTier:"default"});
+    const ans=Array.from({length:40},(_,i)=>{
+      const v=String((r.jawaban||[])[i]||"-").trim().toUpperCase();
+      return /^[ABCD]$/.test(v)?v:(v==="X"?"X":"-");
     });
-
-    // =========================================================================
-    // KAMERA HP & KOMPRESI OTOMATIS -> TAMPIL & PROSES OTOMATIS
-    // =========================================================================
-    const cameraInput = document.getElementById("camera-input");
-    const galleryInput = document.getElementById("gallery-input");
-
-    document.getElementById("btn-open-camera").addEventListener("click", () => {
-      cameraInput.value = "";
-      cameraInput.click();
-    });
-
-    document.getElementById("btn-open-gallery").addEventListener("click", () => {
-      galleryInput.value = "";
-      galleryInput.click();
-    });
-
-    cameraInput.addEventListener("change", (e) => handleSelectedFile(e.target.files && e.target.files[0]));
-    galleryInput.addEventListener("change", (e) => handleSelectedFile(e.target.files && e.target.files[0]));
-
-    async function handleSelectedFile(file) {
-      if (!file) return;
-      setBanner("scan-status", "status-info", "⏳ Membaca & mengompres foto dari kamera HP...");
-
-      try {
-        const compressedDataUrl = await compressImageFileToJpeg(file, 1280, 0.82);
-        state.currentImageDataUrl = compressedDataUrl;
-
-        const imgEl = document.getElementById("preview-img");
-        const placeholderEl = document.getElementById("preview-placeholder");
-        imgEl.src = compressedDataUrl;
-        imgEl.style.display = "block";
-        placeholderEl.style.display = "none";
-
-        setBanner("scan-status", "status-info", "🔍 Foto tampil! Memproses koreksi otomatis...");
-        await runAutoGrading(compressedDataUrl);
-      } catch (err) {
-        setBanner("scan-status", "status-danger", "❌ Gagal memproses foto: " + (err.message || err));
-      }
-    }
-
-    function compressImageFileToJpeg(file, maxWidth, quality) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onerror = () => reject(new Error("FileReader gagal membaca file gambar."));
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = () => reject(new Error("Format gambar tidak didukung browser."));
-          img.onload = () => {
-            const scale = img.width > maxWidth ? maxWidth / img.width : 1;
-            const targetW = Math.round(img.width * scale);
-            const targetH = Math.round(img.height * scale);
-            const canvas = document.createElement("canvas");
-            canvas.width = targetW;
-            canvas.height = targetH;
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, targetW, targetH);
-            resolve(canvas.toDataURL("image/jpeg", quality));
-          };
-          img.src = reader.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    document.getElementById("btn-reprocess").addEventListener("click", async () => {
-      if (!state.currentImageDataUrl) {
-        setBanner("scan-status", "status-warning", "⚠️ Ambil atau pilih foto terlebih dahulu, atau klik Demo Neng Kaiyca.");
-        return;
-      }
-      await runAutoGrading(state.currentImageDataUrl);
-    });
-
-    // =========================================================================
-    // MESIN KOREKSI (GEMINI VISION JIKA API KEY DIISI / SIMULASI LJK NENG KAIYCA)
-    // =========================================================================
-    async function runAutoGrading(imageDataUrl) {
-      const apiKey = (document.getElementById("cfg-gemini-key").value || state.geminiKey || "").trim();
-
-      if (apiKey) {
-        try {
-          setBanner("scan-status", "status-info", "🤖 Mengirim ke Gemini Vision untuk membaca PG 1–40 & Essay 1–5...");
-          const aiResult = await gradeWithGeminiVision(imageDataUrl, apiKey);
-          applyGradingResult(aiResult);
-          setBanner("scan-status", "status-success", "✅ Selesai dipindai dengan Gemini AI! Silakan periksa & simpan ke rekap.");
-          return;
-        } catch (err) {
-          setBanner("scan-status", "status-warning", "⚠️ Gemini AI gagal (" + err.message + "). Menggunakan hasil baca lokal cadangan.");
-        }
-      }
-
-      const fallbackResult = buildSampleNengKaiycaResult();
-      applyGradingResult(fallbackResult);
-      setBanner("scan-status", "status-success", "✅ Foto terbaca otomatis (mode koreksi lokal/demo). Anda bisa mengedit jawaban atau mengisi Gemini API Key di tab Kunci & Sheet.");
-    }
-
-    async function gradeWithGeminiVision(dataUrl, apiKey) {
-      const base64Data = dataUrl.split(",")[1] || "";
-      const promptText = `
-Anda adalah asisten guru profesional mata pelajaran Informatika Kelas VII.
-Baca lembar jawaban siswa pada gambar ini dengan teliti:
-1. Identitas: nama, kelas, noPeserta.
-2. Pilihan Ganda nomor 1 sampai 40: kembalikan array "pg" berisi 40 huruf ("A", "B", "C", "D", atau "") sesuai urutan nomor 1..40.
-3. Uraian/Essay nomor 1 sampai 5: kembalikan array "essay" berisi objek { no, jawaban, skor (0-4), alasan }.
-Kunci PG acuan: ${JSON.stringify(state.kunci.pg.map(x => ({ no: x.no, kunci: x.jawaban, bonus: x.bonus })))}
-Kunci Essay acuan: ${JSON.stringify(state.kunci.essay)}
-Kembalikan HANYA JSON valid dengan struktur:
-{"nama":"","kelas":"","noPeserta":"","pg":["..."],"essay":[{"no":1,"jawaban":"","skor":0,"alasan":""}],"catatan":""}
-`;
-      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-      const resp = await fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [{
-            parts: [
-              { text: promptText },
-              { inlineData: { mimeType: "image/jpeg", data: base64Data } }
-            ]
-          }],
-          generationConfig: { responseMimeType: "application/json" }
-        })
-      });
-
-      if (!resp.ok) {
-        throw new Error("HTTP " + resp.status);
-      }
-      const json = await resp.json();
-      const rawText = json?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-      return JSON.parse(rawText);
-    }
-
-    function buildSampleNengKaiycaResult() {
-      return {
-        nama: "NENG KAIYCA VANIA",
-        kelas: "7.5",
-        noPeserta: "75-05-177",
-        pg: [
-          "B", "C", "B", "A", "B", "C", "B", "C", "A", "D",
-          "D", "B", "A", "B", "B", "A", "A", "C", "C", "A",
-          "B", "A", "B", "B", "B", "A", "C", "C", "A", "B",
-          "D", "A", "A", "C", "B", "C", "B", "A", "D", "B"
-        ],
-        essay: [
-          {
-            no: 1,
-            jawaban: "Hardware adalah perangkat yang digunakan untuk menampilkan gambar dan tulisan dari komputer, keyboard, monitor, mouse, scanner, tab",
-            skor: 3,
-            alasan: "Menyebutkan perangkat keras dan contoh (keyboard, monitor, mouse, scanner), namun definisi umum hardware dan fungsi tiap contoh belum lengkap."
-          },
-          {
-            no: 2,
-            jawaban: "insert, layout, design, efek, animasi",
-            skor: 1,
-            alasan: "Menyebutkan nama tab/fitur tetapi belum menjelaskan fungsi masing-masing fitur Microsoft Word."
-          },
-          {
-            no: 3,
-            jawaban: "Folder adalah kumpulan data yang disimpan dengan nama tertentu, file adalah tempat penyimpanan data di komputer",
-            skor: 2,
-            alasan: "Terjadi pertukaran definisi antara folder dan file; perlu diperjelas bahwa folder adalah wadah/tempat menyimpan file."
-          },
-          {
-            no: 4,
-            jawaban: "ke folder pilih C atau D lalu cari New Folder lalu ganti namanya",
-            skor: 3,
-            alasan: "Alur membuat folder cukup tepat meski urutan klik kanan dan lokasi penyimpanan bisa lebih runtut."
-          },
-          {
-            no: 5,
-            jawaban: "spasi, backspace, F5, enter, tab, ctrl",
-            skor: 2,
-            alasan: "Menyebutkan tombol-tombol keyboard, namun belum menuliskan kombinasi tombol pintasan (shortcut seperti Ctrl+C, Ctrl+V, Ctrl+S)."
-          }
-        ],
-        catatan: "Hasil scan contoh LJK Neng Kaiyca Vania (Kelas 7.5). Periksa kembali isian essay & catatan soal No. 38."
-      };
-    }
-
-    function applyGradingResult(res) {
-      if (res.nama !== undefined) document.getElementById("siswa-nama").value = res.nama;
-      if (res.kelas !== undefined) document.getElementById("siswa-kelas").value = res.kelas;
-      if (res.noPeserta !== undefined) document.getElementById("siswa-no").value = res.noPeserta;
-      if (res.catatan !== undefined) document.getElementById("siswa-catatan").value = res.catatan;
-
-      if (Array.isArray(res.pg)) {
-        state.pgAnswers = Array.from({ length: 40 }, (_, i) => String(res.pg[i] || "").toUpperCase());
-      }
-
-      if (Array.isArray(res.essay)) {
-        state.essayAnswers = [1, 2, 3, 4, 5].map((no) => {
-          const found = res.essay.find((item) => Number(item.no) === no) || {};
-          return {
-            no,
-            jawaban: String(found.jawaban || ""),
-            skor: clampNumber(Number(found.skor ?? 0), 0, 4),
-            alasan: String(found.alasan || "")
-          };
-        });
-      }
-
-      renderPgGrid();
-      renderEssayList();
-      recalculateScores();
-    }
-
-    document.getElementById("btn-demo-scan").addEventListener("click", () => {
-      setBanner("scan-status", "status-info", "✨ Memuat hasil scan contoh LJK Neng Kaiyca Vania...");
-      applyGradingResult(buildSampleNengKaiycaResult());
-      setBanner("scan-status", "status-success", "✅ Demo hasil scan Neng Kaiyca Vania (Kelas 7.5) berhasil dimuat.");
-    });
-
-    document.getElementById("btn-clear-scan").addEventListener("click", () => {
-      state.currentImageDataUrl = "";
-      state.pgAnswers = Array(40).fill("");
-      state.essayAnswers = [1, 2, 3, 4, 5].map((no) => ({ no, jawaban: "", skor: 0, alasan: "" }));
-      document.getElementById("preview-img").style.display = "none";
-      document.getElementById("preview-img").src = "";
-      document.getElementById("preview-placeholder").style.display = "block";
-      document.getElementById("siswa-nama").value = "";
-      document.getElementById("siswa-kelas").value = "";
-      document.getElementById("siswa-no").value = "";
-      document.getElementById("siswa-catatan").value = "";
-      renderPgGrid();
-      renderEssayList();
-      recalculateScores();
-      setBanner("scan-status", "status-info", "Form koreksi telah direset.");
-    });
-
-    // =========================================================================
-    // RENDER PG 1-40, ESSAY 1-5 & PERHITUNGAN SKOR
-    // =========================================================================
-    function renderPgGrid() {
-      const container = document.getElementById("pg-grid");
-      container.innerHTML = "";
-
-      state.kunci.pg.forEach((kunciItem, idx) => {
-        const siswaOpt = state.pgAnswers[idx] || "";
-        const isBonus = Boolean(kunciItem.bonus) || !kunciItem.jawaban;
-        const isBenar = !isBonus && siswaOpt && siswaOpt === kunciItem.jawaban;
-        const isSalah = !isBonus && siswaOpt && siswaOpt !== kunciItem.jawaban;
-
-        const row = document.createElement("div");
-        row.className = `pg-item ${isBonus ? "bonus" : isBenar ? "benar" : isSalah ? "salah" : ""}`;
-
-        const label = document.createElement("div");
-        label.className = "pg-no";
-        label.innerHTML = isBonus
-          ? `No. ${kunciItem.no} <span class="badge badge-warning" style="padding:1px 6px;font-size:10px;">Bonus</span>`
-          : `No. ${kunciItem.no} <span style="font-size:11px;color:#64748b;">(${kunciItem.jawaban})</span>`;
-
-        const optsWrap = document.createElement("div");
-        optsWrap.className = "pg-opts";
-
-        ["A", "B", "C", "D"].forEach((opt) => {
-          const btn = document.createElement("button");
-          btn.type = "button";
-          btn.className = `opt-pill ${siswaOpt === opt ? "selected" : ""}`;
-          btn.textContent = opt;
-          btn.addEventListener("click", () => {
-            state.pgAnswers[idx] = state.pgAnswers[idx] === opt ? "" : opt;
-            renderPgGrid();
-            recalculateScores();
-          });
-          optsWrap.appendChild(btn);
-        });
-
-        row.appendChild(label);
-        row.appendChild(optsWrap);
-        container.appendChild(row);
-      });
-    }
-
-    function renderEssayList() {
-      const container = document.getElementById("essay-list");
-      container.innerHTML = "";
-
-      state.essayAnswers.forEach((item, idx) => {
-        const kunciEssay = state.kunci.essay[idx] || { pertanyaan: "", rubrik: "", maks: 4 };
-        const card = document.createElement("div");
-        card.className = "essay-card";
-
-        card.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-            <strong>Uraian No. ${item.no}: ${escapeHtml(kunciEssay.pertanyaan)}</strong>
-            <span class="badge badge-info">Maks ${kunciEssay.maks}</span>
-          </div>
-          <div class="helper-note"><strong>Rubrik:</strong> ${escapeHtml(kunciEssay.rubrik)}</div>
-          <div class="field">
-            <label for="essay-ans-${idx}">Jawaban Siswa</label>
-            <textarea id="essay-ans-${idx}" rows="2">${escapeHtml(item.jawaban)}</textarea>
-          </div>
-          <div class="form-grid form-grid-2">
-            <div class="field">
-              <label for="essay-skor-${idx}">Skor (0 – ${kunciEssay.maks})</label>
-              <input type="number" id="essay-skor-${idx}" min="0" max="${kunciEssay.maks}" step="0.5" value="${item.skor}" />
-            </div>
-            <div class="field">
-              <label for="essay-alasan-${idx}">Catatan / Alasan Skor</label>
-              <input type="text" id="essay-alasan-${idx}" value="${escapeHtml(item.alasan)}" />
-            </div>
-          </div>
-        `;
-
-        container.appendChild(card);
-
-        card.querySelector(`#essay-ans-${idx}`).addEventListener("input", (e) => {
-          state.essayAnswers[idx].jawaban = e.target.value;
-        });
-        card.querySelector(`#essay-skor-${idx}`).addEventListener("input", (e) => {
-          state.essayAnswers[idx].skor = clampNumber(parseFloat(e.target.value) || 0, 0, kunciEssay.maks || 4);
-          recalculateScores();
-        });
-        card.querySelector(`#essay-alasan-${idx}`).addEventListener("input", (e) => {
-          state.essayAnswers[idx].alasan = e.target.value;
-        });
-      });
-    }
-
-    function recalculateScores() {
-      let pgBenar = 0;
-      let activePgCount = 0;
-
-      state.kunci.pg.forEach((kItem, idx) => {
-        const isBonus = Boolean(kItem.bonus) || !kItem.jawaban;
-        if (!isBonus) {
-          activePgCount++;
-          if (state.pgAnswers[idx] && state.pgAnswers[idx] === kItem.jawaban) {
-            pgBenar++;
-          }
-        }
-      });
-
-      // Bobot PG: 40 poin penuh (1 poin per soal aktif, No. 38 bonus/diabaikan dari pembagi)
-      const skorPG = activePgCount > 0 ? Math.round(((pgBenar / activePgCount) * 40) * 100) / 100 : 0;
-      const skorEssay = Math.round(state.essayAnswers.reduce((acc, x) => acc + (Number(x.skor) || 0), 0) * 100) / 100;
-      // Skalakan ke skala 100 (PG maks 40 + Essay maks 20 = 60 -> konversi ke 100)
-      const nilaiAkhir = Math.min(100, Math.round(((skorPG + skorEssay) / 60) * 100 * 100) / 100);
-
-      document.getElementById("sum-pg-benar").textContent = `${pgBenar} / ${activePgCount}`;
-      document.getElementById("sum-skor-pg").textContent = `${skorPG}`;
-      document.getElementById("sum-skor-essay").textContent = `${skorEssay} / 20`;
-      document.getElementById("sum-nilai-akhir").textContent = `${nilaiAkhir}`;
-
-      return { pgBenar, activePgCount, skorPG, skorEssay, nilaiAkhir };
-    }
-
-    function collectCurrentStudentRecord() {
-      const scores = recalculateScores();
-      const rincianButir = [];
-
-      state.kunci.pg.forEach((kItem, idx) => {
-        const jwb = state.pgAnswers[idx] || "-";
-        const isBonus = Boolean(kItem.bonus) || !kItem.jawaban;
-        const status = isBonus ? "BONUS" : jwb === kItem.jawaban ? "BENAR" : "SALAH";
-        rincianButir.push({
-          tipe: "PG",
-          no: kItem.no,
-          jawabanSiswa: jwb,
-          kunci: isBonus ? "BONUS" : kItem.jawaban,
-          status,
-          skor: status === "BENAR" ? 1 : 0,
-          alasan: kItem.ket || ""
-        });
-      });
-
-      state.essayAnswers.forEach((eItem, idx) => {
-        const kEssay = state.kunci.essay[idx] || { rubrik: "", maks: 4 };
-        rincianButir.push({
-          tipe: "ESSAY",
-          no: eItem.no,
-          jawabanSiswa: eItem.jawaban,
-          kunci: kEssay.rubrik,
-          status: eItem.skor >= kEssay.maks ? "PENUH" : eItem.skor > 0 ? "SEBAGIAN" : "KOSONG",
-          skor: eItem.skor,
-          alasan: eItem.alasan
-        });
-      });
-
-      return {
-        id: "rec_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
-        waktu: new Date().toLocaleString("id-ID"),
-        nama: (document.getElementById("siswa-nama").value || "Tanpa Nama").trim(),
-        kelas: (document.getElementById("siswa-kelas").value || "-").trim(),
-        noPeserta: (document.getElementById("siswa-no").value || "-").trim(),
-        mapel: (document.getElementById("siswa-mapel").value || "Informatika").trim(),
-        pgBenar: scores.pgBenar,
-        pgTotal: scores.activePgCount,
-        skorPG: scores.skorPG,
-        skorEssay: scores.skorEssay,
-        skorBonus: 0,
-        nilaiAkhir: scores.nilaiAkhir,
-        catatan: (document.getElementById("siswa-catatan").value || "").trim(),
-        rincianButir
-      };
-    }
-
-    // =========================================================================
-    // SIMPAN REKAP LOKAL & KIRIM KE GOOGLE SHEETS
-    // =========================================================================
-    document.getElementById("btn-save-rekap").addEventListener("click", () => {
-      const record = collectCurrentStudentRecord();
-      state.rekap.unshift(record);
-      saveRekapStorage();
-      setBanner("scan-status", "status-success", `💾 Nilai ${record.nama} (${record.nilaiAkhir}) tersimpan ke Rekap Lokal.`);
-      renderRekapView();
-    });
-
-    document.getElementById("btn-send-sheet-now").addEventListener("click", async () => {
-      const record = collectCurrentStudentRecord();
-      if (!state.rekap.some((r) => r.id === record.id)) {
-        state.rekap.unshift(record);
-        saveRekapStorage();
-      }
-      await sendRecordToGoogleSheets(record, "scan-status");
-    });
-
-    async function sendRecordToGoogleSheets(record, targetBannerId = "sheet-status") {
-      const url = getWebAppUrl();
-      if (!url) {
-        setBanner(targetBannerId, "status-warning", "⚠️ URL Web App Google Sheets belum diisi. Buka tab Kunci & Sheet untuk menempelkan URL /exec.");
-        return;
-      }
-
-      try {
-        setBanner(targetBannerId, "status-info", `☁️ Mengirim nilai ${record.nama} ke Google Sheets...`);
-        await fetch(url, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "saveRekap",
-            ...record
-          })
-        });
-        setBanner(targetBannerId, "status-success", `✅ Permintaan kirim nilai ${record.nama} terkirim ke Google Sheets. Cek tab Rekap Nilai di spreadsheet Anda.`);
-      } catch (err) {
-        setBanner(targetBannerId, "status-danger", "❌ Gagal mengirim ke Google Sheets: " + (err.message || err));
-      }
-    }
-
-    // =========================================================================
-    // TAB KUNCI & SINKRONISASI GOOGLE SHEETS (GET & POST)
-    // =========================================================================
-    function renderKunciEditor() {
-      const pgEditor = document.getElementById("kunci-pg-editor");
-      pgEditor.innerHTML = "";
-
-      state.kunci.pg.forEach((item, idx) => {
-        const box = document.createElement("div");
-        box.className = "pg-item";
-        box.innerHTML = `
-          <span class="pg-no">No. ${item.no}</span>
-          <select id="kunci-pg-sel-${idx}" style="width:92px;min-height:36px;padding:4px 8px;">
-            <option value="" ${item.jawaban === "" ? "selected" : ""}>(Bonus)</option>
-            <option value="A" ${item.jawaban === "A" ? "selected" : ""}>A</option>
-            <option value="B" ${item.jawaban === "B" ? "selected" : ""}>B</option>
-            <option value="C" ${item.jawaban === "C" ? "selected" : ""}>C</option>
-            <option value="D" ${item.jawaban === "D" ? "selected" : ""}>D</option>
-          </select>
-        `;
-        pgEditor.appendChild(box);
-
-        box.querySelector(`#kunci-pg-sel-${idx}`).addEventListener("change", (e) => {
-          const val = e.target.value;
-          state.kunci.pg[idx].jawaban = val;
-          state.kunci.pg[idx].bonus = val === "";
-          saveKunciStorage();
-          renderPgGrid();
-          recalculateScores();
-        });
-      });
-
-      const essayEditor = document.getElementById("kunci-essay-editor");
-      essayEditor.innerHTML = "";
-
-      state.kunci.essay.forEach((item, idx) => {
-        const card = document.createElement("div");
-        card.className = "essay-card";
-        card.innerHTML = `
-          <div class="field">
-            <label for="kunci-essay-t-${idx}">Topik / Soal Uraian No. ${item.no}</label>
-            <input type="text" id="kunci-essay-t-${idx}" value="${escapeHtml(item.pertanyaan)}" />
-          </div>
-          <div class="field">
-            <label for="kunci-essay-r-${idx}">Kunci / Rubrik Penilaian</label>
-            <textarea id="kunci-essay-r-${idx}" rows="2">${escapeHtml(item.rubrik)}</textarea>
-          </div>
-        `;
-        essayEditor.appendChild(card);
-
-        card.querySelector(`#kunci-essay-t-${idx}`).addEventListener("input", (e) => {
-          state.kunci.essay[idx].pertanyaan = e.target.value;
-          saveKunciStorage();
-          renderEssayList();
-        });
-        card.querySelector(`#kunci-essay-r-${idx}`).addEventListener("input", (e) => {
-          state.kunci.essay[idx].rubrik = e.target.value;
-          saveKunciStorage();
-          renderEssayList();
-        });
-      });
-    }
-
-    document.getElementById("btn-save-config").addEventListener("click", () => {
-      state.webAppUrl = document.getElementById("cfg-sheet-url").value.trim();
-      state.geminiKey = document.getElementById("cfg-gemini-key").value.trim();
-      localStorage.setItem(STORAGE_KEYS.WEB_APP_URL, state.webAppUrl);
-      localStorage.setItem(STORAGE_KEYS.GEMINI_KEY, state.geminiKey);
-      updateAiBadge();
-      setBanner("sheet-status", "status-success", "✅ Pengaturan URL Google Sheets & Gemini API Key tersimpan di browser HP.");
-    });
-
-    document.getElementById("btn-pull-kunci-sheet").addEventListener("click", async () => {
-      const url = getWebAppUrl();
-      if (!url) {
-        setBanner("sheet-status", "status-warning", "⚠️ Masukkan URL Web App Google Sheets terlebih dahulu.");
-        return;
-      }
-      try {
-        setBanner("sheet-status", "status-info", "⬇️ Mengambil kunci jawaban dari Google Sheets...");
-        const resp = await fetch(`${url}?action=getKunci`);
-        const json = await resp.json();
-        if (json.status !== "ok" || !json.data) {
-          throw new Error(json.message || "Respon kunci tidak valid");
-        }
-        if (Array.isArray(json.data.pg) && json.data.pg.length > 0) {
-          state.kunci.pg = json.data.pg.map((p) => ({
-            no: Number(p.no),
-            jawaban: String(p.jawaban || "").toUpperCase(),
-            ket: String(p.keterangan || ""),
-            bonus: Boolean(p.isBonus) || !p.jawaban
-          }));
-        }
-        if (Array.isArray(json.data.essay) && json.data.essay.length > 0) {
-          state.kunci.essay = json.data.essay.map((es) => ({
-            no: Number(es.no),
-            pertanyaan: String(es.pertanyaan || ""),
-            rubrik: String(es.kunciRubrik || ""),
-            maks: Number(es.skorMaks || 4)
-          }));
-        }
-        saveKunciStorage();
-        renderKunciEditor();
-        renderPgGrid();
-        renderEssayList();
-        recalculateScores();
-        setBanner("sheet-status", "status-success", "✅ Kunci PG & Essay berhasil disinkronkan dari Google Sheets!");
-      } catch (err) {
-        setBanner("sheet-status", "status-danger", "❌ Gagal ambil kunci dari Sheet: " + (err.message || err));
-      }
-    });
-
-    document.getElementById("btn-push-kunci-sheet").addEventListener("click", async () => {
-      const url = getWebAppUrl();
-      if (!url) {
-        setBanner("sheet-status", "status-warning", "⚠️ Masukkan URL Web App Google Sheets terlebih dahulu.");
-        return;
-      }
-      try {
-        setBanner("sheet-status", "status-info", "⬆️ Mengirim kunci PG & Essay ke Google Sheets...");
-        await fetch(url, {
-          method: "POST",
-          mode: "no-cors",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify({
-            action: "saveKunci",
-            pg: state.kunci.pg.map((p) => ({
-              no: p.no,
-              jawaban: p.jawaban,
-              keterangan: p.ket,
-              bobot: p.bonus ? 0 : 1,
-              isBonus: p.bonus
-            })),
-            essay: state.kunci.essay.map((e) => ({
-              no: e.no,
-              pertanyaan: e.pertanyaan,
-              kunciRubrik: e.rubrik,
-              skorMaks: e.maks
-            }))
-          })
-        });
-        setBanner("sheet-status", "status-success", "✅ Kunci jawaban dikirim ke Google Sheets (tab Kunci PG & Kunci Essay).");
-      } catch (err) {
-        setBanner("sheet-status", "status-danger", "❌ Gagal kirim kunci ke Sheet: " + (err.message || err));
-      }
-    });
-
-    document.getElementById("btn-reset-default-kunci").addEventListener("click", () => {
-      state.kunci = structuredCloneFallback(DEFAULT_KUNCI);
-      saveKunciStorage();
-      renderKunciEditor();
-      renderPgGrid();
-      renderEssayList();
-      recalculateScores();
-      setBanner("sheet-status", "status-info", "↺ Kunci jawaban dikembalikan ke kunci asli Informatika Kelas VII.");
-    });
-
-    // =========================================================================
-    // REKAP & EXPORT EXCEL / CSV / SALIN TEKS DI HP
-    // =========================================================================
-    function renderRekapView() {
-      document.getElementById("rekap-count-badge").textContent = `${state.rekap.length} Siswa`;
-
-      const mobileList = document.getElementById("rekap-mobile-list");
-      const tableBody = document.getElementById("rekap-table-body");
-      mobileList.innerHTML = "";
-      tableBody.innerHTML = "";
-
-      if (state.rekap.length === 0) {
-        mobileList.innerHTML = `<div class="helper-note" style="text-align:center;padding:12px;">Belum ada data nilai siswa tersimpan.</div>`;
-        tableBody.innerHTML = `<tr><td colspan="8" style="text-align:center;color:#64748b;">Belum ada data nilai tersimpan.</td></tr>`;
-        document.getElementById("fallback-export-text").value = buildExportText(document.getElementById("export-sheet-mode").value);
-        return;
-      }
-
-      state.rekap.forEach((rec, idx) => {
-        // Mobile Card
-        const mCard = document.createElement("div");
-        mCard.className = "rekap-item-card";
-        mCard.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;">
-            <div>
-              <div style="font-weight:700;font-size:15px;">${escapeHtml(rec.nama)}</div>
-              <div class="helper-note">Kelas ${escapeHtml(rec.kelas)} • No. ${escapeHtml(rec.noPeserta)}</div>
-            </div>
-            <span class="badge badge-success" style="font-size:14px;">Nilai ${rec.nilaiAkhir}</span>
-          </div>
-          <div class="helper-note">PG Benar: <strong>${rec.pgBenar}/${rec.pgTotal}</strong> (Skor ${rec.skorPG}) • Essay: <strong>${rec.skorEssay}/20</strong></div>
-          <div class="btn-row btn-row-2">
-            <button type="button" class="btn btn-soft btn-sync-row" style="min-height:40px;padding:6px 10px;font-size:12.5px;">☁️ Kirim ke Sheet</button>
-            <button type="button" class="btn btn-outline btn-del-row" style="min-height:40px;padding:6px 10px;font-size:12.5px;color:#b91c1c;">🗑️ Hapus</button>
-          </div>
-        `;
-        mobileList.appendChild(mCard);
-
-        // Desktop/Scrollable Table Row
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${escapeHtml(rec.nama)}</strong></td>
-          <td>${escapeHtml(rec.kelas)}</td>
-          <td>${escapeHtml(rec.noPeserta)}</td>
-          <td>${rec.pgBenar}/${rec.pgTotal}</td>
-          <td>${rec.skorPG}</td>
-          <td>${rec.skorEssay}</td>
-          <td><strong>${rec.nilaiAkhir}</strong></td>
-          <td>
-            <button type="button" class="btn btn-soft btn-sync-row" style="width:auto;min-height:34px;padding:4px 8px;font-size:12px;">Sheet</button>
-            <button type="button" class="btn btn-outline btn-del-row" style="width:auto;min-height:34px;padding:4px 8px;font-size:12px;color:#b91c1c;">Hapus</button>
-          </td>
-        `;
-        tableBody.appendChild(tr);
-
-        const attachActions = (rootEl) => {
-          rootEl.querySelector(".btn-sync-row").addEventListener("click", () => {
-            sendRecordToGoogleSheets(rec, "export-status");
-          });
-          rootEl.querySelector(".btn-del-row").addEventListener("click", () => {
-            state.rekap.splice(idx, 1);
-            saveRekapStorage();
-            renderRekapView();
-          });
-        };
-
-        attachActions(mCard);
-        attachActions(tr);
-      });
-
-      document.getElementById("fallback-export-text").value = buildExportText(document.getElementById("export-sheet-mode").value);
-    }
-
-    document.getElementById("export-sheet-mode").addEventListener("change", (e) => {
-      document.getElementById("fallback-export-text").value = buildExportText(e.target.value);
-    });
-
-    document.getElementById("btn-clear-all-rekap").addEventListener("click", () => {
-      state.rekap = [];
-      saveRekapStorage();
-      renderRekapView();
-      setBanner("export-status", "status-info", "Semua data rekap lokal telah dihapus.");
-    });
-
-    function buildRekapRows() {
-      const headers = ["Waktu", "Nama Siswa", "Kelas", "No. Peserta", "Mata Pelajaran", "PG Benar", "Total PG", "Skor PG", "Skor Essay", "Nilai Akhir", "Catatan"];
-      const rows = state.rekap.map((r) => [
-        r.waktu, r.nama, r.kelas, r.noPeserta, r.mapel, r.pgBenar, r.pgTotal, r.skorPG, r.skorEssay, r.nilaiAkhir, r.catatan
-      ]);
-      return { headers, rows };
-    }
-
-    function buildDetailRows() {
-      const headers = ["Nama Siswa", "Kelas", "No. Peserta", "Tipe", "No. Soal", "Jawaban Siswa", "Kunci / Rubrik", "Status", "Skor", "Catatan"];
-      const rows = [];
-      state.rekap.forEach((rec) => {
-        (rec.rincianButir || []).forEach((b) => {
-          rows.push([rec.nama, rec.kelas, rec.noPeserta, b.tipe, b.no, b.jawabanSiswa, b.kunci, b.status, b.skor, b.alasan]);
-        });
-      });
-      return { headers, rows };
-    }
-
-    function buildCatatanRows() {
-      const headers = ["No. Soal", "Topik", "Catatan Perbaikan Soal"];
-      const rows = CATATAN_PERBAIKAN_SOAL.map((c) => [c.no, c.topik, c.catatan]);
-      return { headers, rows };
-    }
-
-    function buildExportText(mode) {
-      const chunks = [];
-      if (mode === "all" || mode === "rekap") {
-        const { headers, rows } = buildRekapRows();
-        chunks.push("=== REKAP NILAI ===
-" + [headers, ...rows].map((r) => r.join("	")).join("
-"));
-      }
-      if (mode === "all" || mode === "detail") {
-        const { headers, rows } = buildDetailRows();
-        chunks.push("=== RINCIAN BUTIR ===
-" + [headers, ...rows].map((r) => r.join("	")).join("
-"));
-      }
-      if (mode === "all" || mode === "catatan") {
-        const { headers, rows } = buildCatatanRows();
-        chunks.push("=== CATATAN SOAL ===
-" + [headers, ...rows].map((r) => r.join("	")).join("
-"));
-      }
-      return chunks.join("
-
-");
-    }
-
-    document.getElementById("btn-export-xls").addEventListener("click", () => {
-      const mode = document.getElementById("export-sheet-mode").value;
-      const baseName = (document.getElementById("export-filename").value || "Rekap_Nilai_Informatika_7").trim();
-      const tablesHtml = [];
-
-      const makeHtmlTable = (title, headers, rows) => {
-        const ths = headers.map((h) => `<th>${escapeHtml(h)}</th>`).join("");
-        const trs = rows.map((r) => `<tr>${r.map((c) => `<td>${escapeHtml(c)}</td>`).join("")}</tr>`).join("");
-        return `<h3>${escapeHtml(title)}</h3><table border="1"><thead><tr>${ths}</tr></thead><tbody>${trs}</tbody></table>`;
-      };
-
-      if (mode === "all" || mode === "rekap") {
-        const d = buildRekapRows();
-        tablesHtml.push(makeHtmlTable("Rekap Nilai", d.headers, d.rows));
-      }
-      if (mode === "all" || mode === "detail") {
-        const d = buildDetailRows();
-        tablesHtml.push(makeHtmlTable("Rincian Butir PG & Essay", d.headers, d.rows));
-      }
-      if (mode === "all" || mode === "catatan") {
-        const d = buildCatatanRows();
-        tablesHtml.push(makeHtmlTable("Catatan Perbaikan Soal", d.headers, d.rows));
-      }
-
-      const xlsContent = `
-        <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-        <head><meta charset="UTF-8" /></head>
-        <body>${tablesHtml.join("<br/>")}</body>
-        </html>
-      `;
-      triggerDownload("﻿" + xlsContent, `${baseName}.xls`, "application/vnd.ms-excel;charset=utf-8");
-      setBanner("export-status", "status-success", `📥 File ${baseName}.xls disiapkan untuk diunduh di HP.`);
-    });
-
-    document.getElementById("btn-export-csv").addEventListener("click", () => {
-      const mode = document.getElementById("export-sheet-mode").value;
-      const baseName = (document.getElementById("export-filename").value || "Rekap_Nilai_Informatika_7").trim();
-      const d = mode === "detail" ? buildDetailRows() : mode === "catatan" ? buildCatatanRows() : buildRekapRows();
-
-      const csvLines = [d.headers, ...d.rows].map((row) =>
-        row.map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(",")
-      );
-      triggerDownload("﻿" + csvLines.join("
-"), `${baseName}.csv`, "text/csv;charset=utf-8");
-      setBanner("export-status", "status-success", `📄 File ${baseName}.csv disiapkan untuk diunduh di HP.`);
-    });
-
-    document.getElementById("btn-copy-summary").addEventListener("click", async () => {
-      const text = document.getElementById("fallback-export-text").value || buildExportText(document.getElementById("export-sheet-mode").value);
-      try {
-        await navigator.clipboard.writeText(text);
-        setBanner("export-status", "status-success", "📋 Ringkasan rekap berhasil disalin ke clipboard HP!");
-      } catch (_) {
-        const ta = document.getElementById("fallback-export-text");
-        ta.focus();
-        ta.select();
-        setBanner("export-status", "status-info", "Teks rekap telah dipilih. Tekan Salin / Copy pada menu HP Anda.");
-      }
-    });
-
-    function triggerDownload(content, filename, mimeType) {
-      const blob = new Blob([content], { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      setTimeout(() => URL.revokeObjectURL(url), 1500);
-    }
-
-    // =========================================================================
-    // UTILITAS UI
-    // =========================================================================
-    function setBanner(id, typeClass, message) {
-      const el = document.getElementById(id);
-      el.className = `status-banner show ${typeClass}`;
-      el.textContent = message;
-    }
-
-    function updateAiBadge() {
-      const badge = document.getElementById("ai-mode-badge");
-      if (state.geminiKey) {
-        badge.className = "badge badge-success";
-        badge.textContent = "Gemini Vision Aktif";
-      } else {
-        badge.className = "badge badge-warning";
-        badge.textContent = "Mode Simulasi / Lokal";
-      }
-    }
-
-    function clampNumber(val, min, max) {
-      if (Number.isNaN(val)) return min;
-      return Math.min(max, Math.max(min, val));
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    // Inisialisasi Awal
-    (function initApp() {
-      document.getElementById("cfg-sheet-url").value = state.webAppUrl;
-      document.getElementById("cfg-gemini-key").value = state.geminiKey;
-      updateAiBadge();
-      renderKunciEditor();
-      renderPgGrid();
-      renderEssayList();
-      recalculateScores();
-      renderRekapView();
-    })();
-  </script>
-</body>
-</html>
+    current={nama:r.nama||"",kelas:r.kelas||"",nomor:r.nomor_peserta||"",mapel:r.mapel||"",tanggal:r.tanggal||"",
+      ans,ragu:(r.ragu||[]).map(Number).filter(n=>n>=1&&n<=40),
+      demo:false,saved:false};
+    renderResult();
+    window.scrollTo({top:document.body.scrollHeight*0.15,behavior:"smooth"});
+  }catch(e){
+    showErr(errCopy(e));
+  }finally{
+    setStatus(""); busy=false; $("btnCam").disabled=$("btnPick").disabled=false;
+    if(input)input.value="";
+  }
+}
+/* ---------- Tampilan hasil ---------- */
+function renderResult(){
+  const box=$("result"); box.replaceChildren();
+  if(!current)return;
+  const c=current, T=totals(c);
+  const kosong=c.ans.filter(a=>a==="-").length, ganda=c.ans.filter(a=>a==="X").length;
+
+  if(c.demo)box.append(h("div",{class:"banner",text:"Contoh tampilan hasil dengan data rekaan. Tekan Foto LJK untuk memulai koreksi sungguhan."}));
+
+  /* Identitas */
+  const idc=h("div",{class:"card"},
+    h("h2",{text:"Identitas siswa"}),
+    h("div",{class:"row"},
+      field("Nama",c.nama,v=>{c.nama=v}),
+      field("Kelas",c.kelas,v=>{c.kelas=v}),
+      field("No. peserta",c.nomor,v=>{c.nomor=v})));
+  box.append(idc);
+
+  /* Nilai */
+  const sc=h("div",{class:"card"},
+    h("div",{class:"score"},
+      h("div",{class:"big mono",id:"akhir",text:fmt(T.akhir)}),
+      h("div",{},h("h2",{text:"Nilai pilihan ganda"}),h("p",{class:"sub",text:"Essay dinilai guru secara manual"}))),
+    h("div",{class:"chips"},
+      h("span",{class:"chip",id:"chipPG",text:`Benar ${T.pg.benar} · Salah ${40-T.pg.benar-kosong-ganda>0?40-T.pg.benar-kosong-ganda:0}`}),
+      kosong?h("span",{class:"chip",text:`${kosong} kosong`}):null,
+      ganda?h("span",{class:"chip",text:`${ganda} dobel`}):null));
+  box.append(sc);
+
+  /* Kisi PG */
+  const grid=h("div",{class:"grid",id:"grid"});
+  const gc=h("div",{class:"card"},
+    h("h2",{text:"Pilihan ganda"}),
+    h("p",{class:"hint",text:"Ketuk kotak untuk mengubah jawaban bila AI salah membaca. Garis putus-putus kuning menandai nomor yang AI ragukan."}),
+    h("div",{class:"legend"},
+      h("span",{},h("i",{class:"dot",style:"background:var(--good)"}),"benar"),
+      h("span",{},h("i",{class:"dot",style:"background:var(--bad)"}),"salah (kunci di bawah huruf)"),
+      h("span",{},h("i",{class:"dot",style:"background:var(--accent)"}),"nomor dibatalkan, semua benar")),
+    grid,
+    cfg.key[37]==="*"?h("div",{class:"note",text:"Nomor 38 tidak punya pilihan yang tepat, jadi semua siswa mendapat poin. Ubah di menu Kunci bila perlu."}):null);
+  box.append(gc);
+  drawGrid();
+
+  /* Simpan */
+  box.append(h("div",{class:"row"},
+    h("button",{class:"btn primary big",type:"button",id:"btnSave",text:c.saved?"Sudah tersimpan":"Simpan ke rekap",disabled:c.saved||c.demo,onclick:saveCurrent}),
+    h("button",{class:"btn big",type:"button",text:"Koreksi LJK berikutnya",onclick:()=>{current=null;$("preview").hidden=true;showErr("");renderResult();$("btnCam").click()}})));
+}
+function field(label,val,on){
+  const i=h("input",{type:"text",value:val});i.addEventListener("input",()=>on(i.value));
+  return h("label",{class:"f"},label,i);
+}
+function drawGrid(){
+  const g=$("grid"); if(!g||!current)return; g.replaceChildren();
+  const pg=gradePG(current.ans,cfg.key);
+  pg.detail.forEach((d,i)=>{
+    const cls=d.k==="*"?"void":d.ok?"ok":"bad";
+    const cell=h("button",{type:"button",class:`cell ${cls}${current.ragu.includes(d.no)?" ragu":""}`,"aria-label":`Nomor ${d.no}, jawaban ${d.a}, kunci ${d.k==="*"?"semua benar":d.k}`,
+      onclick:()=>{const a=current.ans[i];const nx=a==="X"?"A":OPTS[(OPTS.indexOf(a)+1)%OPTS.length];current.ans[i]=nx;current.ragu=current.ragu.filter(n=>n!==d.no);drawGrid();updateTotals()}},
+      h("span",{class:"n",text:d.no}),h("b",{text:d.a}),
+      d.k==="*"?h("i",{text:"batal"}):(!d.ok?h("i",{text:"→"+d.k}):null));
+    g.append(cell);
+  });
+}
+function updateTotals(){
+  if(!current)return; const T=totals(current);
+  $("akhir").textContent=fmt(T.akhir);
+  const k=current.ans.filter(a=>a==="-").length,g=current.ans.filter(a=>a==="X").length;
+  $("chipPG").textContent=`Benar ${T.pg.benar} · Salah ${Math.max(0,40-T.pg.benar-k-g)}`;
+}
+function saveCurrent(){
+  const c=current,T=totals(c);
+  rekap.unshift({id:Date.now(),nama:c.nama||"(tanpa nama)",kelas:c.kelas,nomor:c.nomor,ans:c.ans.slice(),
+    pgBenar:T.pg.benar,akhir:T.akhir,waktu:new Date().toISOString()});
+  store.set(LS_REK,rekap); c.saved=true; renderResult(); updateCount(); toast("Tersimpan di rekap");
+}
+function updateCount(){$("rekapCount").textContent=rekap.length?`(${rekap.length})`:""}
+
+/* ---------- Rekap ---------- */
+function csvCell(v){v=String(v??"");return /[",\n;]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v}
+function tableRows(){
+  const head=["No","Nama","Kelas","No Peserta","PG Benar","Nilai PG","Waktu"];
+  const rows=rekap.slice().reverse().map((r,i)=>[i+1,r.nama,r.kelas,r.nomor,r.pgBenar,fmt(r.akhir),r.waktu.slice(0,16).replace("T"," ")]);
+  return [head,...rows];
+}
+function buildCSV(){return "\ufeff"+tableRows().map(r=>r.map(csvCell).join(",")).join("\n")}
+function buildTSV(){return tableRows().map(r=>r.map(v=>String(v??"").replace(/[\t\n]/g," ")).join("\t")).join("\n")}
+async function copySheets(){
+  try{await navigator.clipboard.writeText(buildTSV());toast("Tersalin. Buka Google Sheets, pilih sel A1, lalu tempel.")}
+  catch(e){const t=h("textarea",{value:buildTSV(),readonly:true,"aria-label":"Data untuk ditempel"});$("tsvHost").replaceChildren(t);t.select();toast("Salin teks di kotak lalu tempel ke Google Sheets.")}
+}
+async function exportCSV(){
+  try{
+    const dl=await claude.use("downloads");
+    if(!dl)throw 0;
+    await dl.save({filename:"rekap-nilai-informatika-7.csv",data:buildCSV()});
+  }catch(e){
+    if(e&&e.code==="declined")return;
+    try{await navigator.clipboard.writeText(buildCSV());toast("CSV disalin. Tempel ke Excel atau Sheets.")}catch(_){toast("Unduhan tidak tersedia di tampilan ini.")}
+  }
+}
+function renderRekap(){
+  const p=$("p-rekap"); p.replaceChildren();
+  if(!rekap.length){
+    p.append(h("div",{class:"card"},h("h2",{text:"Belum ada hasil"}),h("p",{class:"hint",text:"Koreksi LJK lalu tekan Simpan ke rekap. Hasil tersimpan di browser HP ini. Salin ke Google Sheets atau unduh CSV sebagai cadangan."})));
+    return;
+  }
+  const vals=rekap.map(r=>r.akhir), avg=vals.reduce((a,b)=>a+b,0)/vals.length;
+  p.append(h("div",{class:"card"},
+    h("div",{class:"stats"},
+      stat("Siswa",rekap.length),stat("Rata-rata",fmt(avg)),stat("Tertinggi",fmt(Math.max(...vals))),stat("Terendah",fmt(Math.min(...vals)))),
+    h("div",{id:"tsvHost"}),
+    h("div",{class:"row"},
+      h("button",{class:"btn primary",type:"button",text:"Salin untuk Google Sheets",onclick:copySheets}),
+      h("button",{class:"btn",type:"button",text:"Unduh CSV",onclick:exportCSV}),
+      h("button",{class:"btn danger",type:"button",id:"btnClear",text:"Hapus semua",onclick:e=>{
+        const b=e.currentTarget; if(b.dataset.arm){rekap=[];store.set(LS_REK,rekap);updateCount();renderRekap()}else{b.dataset.arm=1;b.textContent="Ketuk lagi untuk menghapus";setTimeout(()=>{b.dataset.arm="";b.textContent="Hapus semua"},3000)}}}))));
+  const list=h("div",{class:"card"},h("h2",{text:"Daftar nilai"}));
+  rekap.forEach(r=>list.append(h("div",{class:"item"},
+    h("div",{class:"who"},h("b",{text:r.nama}),h("span",{text:`Kelas ${r.kelas||"-"} · Benar ${r.pgBenar} dari 40`})),
+    h("div",{class:"val mono",text:fmt(r.akhir)}),
+    h("button",{class:"btn",type:"button","aria-label":"Hapus "+r.nama,text:"✕",onclick:()=>{rekap=rekap.filter(x=>x.id!==r.id);store.set(LS_REK,rekap);updateCount();renderRekap()}}))));
+  p.append(list);
+  if(rekap.length>=3){
+    const rate=Array.from({length:40},(_,i)=>{
+      if(cfg.key[i]==="*")return {no:i+1,r:1};
+      return {no:i+1,r:rekap.filter(x=>x.ans[i]===cfg.key[i]).length/rekap.length};
+    }).sort((a,b)=>a.r-b.r).slice(0,5);
+    p.append(h("div",{class:"card"},h("h2",{text:"Soal paling banyak salah"}),
+      h("div",{class:"chips"},rate.map(x=>h("span",{class:"chip mono",text:`No. ${x.no} · ${Math.round(x.r*100)}% benar`})))));
+  }
+}
+function stat(l,v){return h("div",{class:"stat"},h("span",{text:l}),h("b",{text:String(v)}))}
+
+/* ---------- Kunci ---------- */
+function renderKunci(){
+  const p=$("p-kunci"); p.replaceChildren();
+  const kg=h("div",{class:"keygrid"});
+  cfg.key.forEach((k,i)=>{
+    const s=h("select",{id:"k"+i,"aria-label":"Kunci nomor "+(i+1)},
+      ...["A","B","C","D"].map(o=>h("option",{value:o,text:o})),h("option",{value:"*",text:"Semua"}));
+    s.value=k; s.addEventListener("change",()=>{cfg.key[i]=s.value;persist()});
+    kg.append(h("label",{},String(i+1).padStart(2,"0"),s));
+  });
+  p.append(h("div",{class:"card"},h("h2",{text:"Kunci pilihan ganda"}),
+    h("p",{class:"hint",text:"Terisi dari Kunci Jawaban Informatika Kelas VII. Pilih Semua untuk soal yang dibatalkan (nomor 38: tidak ada opsi yang tepat)."}),kg));
+
+  p.append(h("div",{class:"card"},
+    h("button",{class:"btn danger",type:"button",id:"btnReset",text:"Kembalikan ke kunci bawaan",onclick:e=>{
+      const b=e.currentTarget; if(b.dataset.arm){cfg=JSON.parse(JSON.stringify(DEFAULT_CFG));persist();renderKunci();toast("Kunci dikembalikan")}else{b.dataset.arm=1;b.textContent="Ketuk lagi untuk mengembalikan";setTimeout(()=>{b.dataset.arm="";b.textContent="Kembalikan ke kunci bawaan"},3000)}}})));
+}
+function persist(){store.set(LS_CFG,cfg)}
+
+/* ---------- Contoh awal (data rekaan) ---------- */
+function loadDemo(){
+  current={nama:"Contoh Siswa",kelas:"7.5",nomor:"00-00-000",mapel:"TIK",tanggal:"",
+    ans:"BCBCBDAAAD DAABBAADAA DDCBBACACD CABCDDCBDB".replace(/ /g,"").split(""),ragu:[18,27],
+    demo:true,saved:false};
+  renderResult();
+}
+updateCount(); loadDemo();
+</script>
+
+</body></html>
